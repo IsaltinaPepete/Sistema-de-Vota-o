@@ -1,4 +1,4 @@
-package br.com.franciscochaves.model;
+package br.com.grupo05.model;
 
 import java.io.Serializable;
 

@@ -1,4 +1,4 @@
-package br.com.franciscochaves.client;
+package br.com.grupo05.client;
 
 import java.net.InetAddress;
 import java.rmi.AccessException;
@@ -9,9 +9,9 @@ import java.rmi.registry.Registry;
 import java.util.List;
 import java.util.Scanner;
 
-import br.com.franciscochaves.model.Candidato;
-import br.com.franciscochaves.model.Eleitor;
-import br.com.franciscochaves.util.Votacao;
+import br.com.grupo05.model.Candidato;
+import br.com.grupo05.model.Eleitor;
+import br.com.grupo05.util.Votacao;
 
 public class VotacaoCliente {
 
@@ -48,7 +48,7 @@ public class VotacaoCliente {
 
 					while (true) {
 
-						System.out.println("Digite o número do candidato para realizar sua votação:");
+						System.out.println("Digite o nÃºmero do candidato para realizar sua votaÃ§Ã£o:");
 
 						String v = teclado.next();
 
@@ -59,7 +59,7 @@ public class VotacaoCliente {
 
 						} else {
 
-							System.out.println("Somente número sem ponto ou vírgula!!!\n");
+							System.out.println("Somente nÃºmero sem ponto ou vÃ­rgula!!!\n");
 
 						}
 
@@ -72,32 +72,28 @@ public class VotacaoCliente {
 						if (votacao.setVoto(eleitor, candidato)) {
 
 							System.out.println("\nVoto realizado com sucesso!!!\n");
-							System.out.println("Apuração dos votos:");
-							System.out.println(votacao.getApuracaoEleicao());
+							System.out.println("Resultado da votaÃ§Ã£o:");
+							System.out.println(votacao.getResultadoVotacao());
 
-							if (!votacao.isEleitor(eleitor)) {
-
-								System.out.println("Você já realizou sua votação, atigiu o limite de votos!!!");
-								break;
-
-							}
+							System.out.println("VocÃª jÃ¡ realizou sua votaÃ§Ã£o!");
+							break;
 
 						} else {
 
-							System.err.println("Aconteceu algum problema!!! Tente novamnete.");
+							System.err.println("Aconteceu algum problema!!! Tente novamente.");
 
 						}
 
 					} else {
 
-						System.out.println("\nCandidato não existe, tente novamente!!!\n");
+						System.out.println("\nCandidato nÃ£o existe, tente novamente!!!\n");
 
 					}
 				}
 
 			} else {
 
-				System.out.println("Você já realizou sua votação, atigiu o limite de votos!!!");
+				System.out.println("VocÃª jÃ¡ realizou sua votaÃ§Ã£o, atingiu o limite de votos!!!");
 
 			}
 
@@ -155,7 +151,7 @@ public class VotacaoCliente {
 		for (Candidato c : candidatos) {
 
 			System.out.println(
-					"[ Candidato: " + c.getNome() + " ] --------------------------- [ Número: " + c.getNumero() + " ]");
+					"[ Candidato: " + c.getNome() + " ] --------------------------- [ NÃºmero: " + c.getNumero() + " ]");
 
 		}
 
