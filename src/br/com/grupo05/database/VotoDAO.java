@@ -25,14 +25,14 @@ public class VotoDAO {
 	}
 
 	public int contarVotosPorEleitor(int eleitorId) throws SQLException {
-		
+        
 		String sql = "SELECT COUNT(*) as total FROM votos WHERE eleitor_id = ?";
 
 		try (Connection conn = DatabaseConnection.getConnection();
 				PreparedStatement stmt = conn.prepareStatement(sql)) {
 
 			stmt.setInt(1, eleitorId);
-			
+            
 			try (ResultSet rs = stmt.executeQuery()) {
 				if (rs.next()) {
 					return rs.getInt("total");
@@ -41,6 +41,38 @@ public class VotoDAO {
 		}
 
 		return 0;
+	}
+
+	public Integer buscarCandidatoPorEleitor(int eleitorId) throws SQLException {
+		String sql = "SELECT candidato_id FROM votos WHERE eleitor_id = ? LIMIT 1";
+
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+			stmt.setInt(1, eleitorId);
+
+			try (ResultSet rs = stmt.executeQuery()) {
+				if (rs.next()) {
+					return rs.getInt("candidato_id");
+				}
+			}
+		}
+
+		return null;
+	}
+
+	public boolean atualizarVoto(int eleitorId, int candidatoId) throws SQLException {
+		String sql = "UPDATE votos SET candidato_id = ? WHERE eleitor_id = ?";
+
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+			stmt.setInt(1, candidatoId);
+			stmt.setInt(2, eleitorId);
+
+			int rows = stmt.executeUpdate();
+			return rows > 0;
+		}
 	}
 
 	public Map<Integer, Integer> contarVotosPorCandidato() throws SQLException {

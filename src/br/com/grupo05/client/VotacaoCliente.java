@@ -1,19 +1,26 @@
 package br.com.grupo05.client;
 
-import java.net.InetAddress;
+import br.com.grupo05.model.Candidato;
+import br.com.grupo05.model.Eleitor;
+import br.com.grupo05.util.Votacao;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.rmi.AccessException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.security.SecureRandom;
 import java.util.List;
+import java.util.Properties;
+import java.util.Random;
 import java.util.Scanner;
 
-import br.com.grupo05.model.Candidato;
-import br.com.grupo05.model.Eleitor;
-import br.com.grupo05.util.Votacao;
-
 public class VotacaoCliente {
+
+	private static final String PROP_FILE = ".votacao_eleitor.properties";
 
 	public static void main(String[] args) {
 
@@ -22,7 +29,6 @@ public class VotacaoCliente {
 		Eleitor eleitor;
 		Candidato candidato;
 		List<Candidato> candidatos;
-		String ipDaMaquina;
 		Registry registry;
 
 		try {
@@ -31,16 +37,49 @@ public class VotacaoCliente {
 
 			votacao = (Votacao) registry.lookup("localhost/Votacao");
 
-			ipDaMaquina = InetAddress.getLocalHost().getHostAddress();
-			eleitor = new Eleitor(ipDaMaquina);
+			// carregar ou criar id/nomes persistidos
+			File propFile = new File(System.getProperty("user.home"), PROP_FILE);
+			Properties props = new Properties();
+			String id = null;
+			String fullName = null;
 
+			if (propFile.exists()) {
+				try (FileInputStream in = new FileInputStream(propFile)) {
+					props.load(in);
+					id = props.getProperty("id");
+					fullName = props.getProperty("fullName");
+				} catch (IOException e) {
+					System.err.println("Aviso: não foi possível ler arquivo de configuração do eleitor: " + e.getMessage());
+				}
+			}
+
+			teclado = new Scanner(System.in);
+
+			if (id == null || fullName == null) {
+				System.out.println("Bem vindo — cadastro de eleitor.");
+				System.out.print("Digite seu nome completo: ");
+				fullName = teclado.nextLine().trim();
+				id = generateShortId();
+
+				props.setProperty("id", id);
+				props.setProperty("fullName", fullName);
+
+				try (FileOutputStream out = new FileOutputStream(propFile)) {
+					props.store(out, "Eleitor configuration");
+					System.out.println("Informações salvas em: " + propFile.getAbsolutePath());
+				} catch (IOException e) {
+					System.err.println("Aviso: não foi possível salvar id do eleitor: " + e.getMessage());
+				}
+			}
+
+			eleitor = new Eleitor(id, fullName);
+
+			// verifica se ainda pode votar
 			if (votacao.isEleitor(eleitor)) {
 
 				candidatos = votacao.getCandidatos();
 
 				listarCandidatos(candidatos);
-
-				teclado = new Scanner(System.in);
 
 				while (true) {
 
@@ -69,19 +108,25 @@ public class VotacaoCliente {
 
 					if (candidato != null) {
 
-						if (votacao.setVoto(eleitor, candidato)) {
-
-							System.out.println("\nVoto realizado com sucesso!!!\n");
-							System.out.println("Resultado da votação:");
-							System.out.println(votacao.getResultadoVotacao());
-
-							System.out.println("Você já realizou sua votação!");
-							break;
-
-						} else {
-
-							System.err.println("Aconteceu algum problema!!! Tente novamente.");
-
+						try {
+							if (votacao.setVoto(eleitor, candidato)) {
+								System.out.println("\nVoto realizado com sucesso!!!\n");
+								System.out.println("Resultado da votação:");
+								System.out.println(votacao.getResultadoVotacao());
+								System.out.println("Você já realizou sua votação!");
+								break;
+							} else {
+								System.err.println("Aconteceu algum problema ao registrar o voto. Tente novamente.");
+							}
+						} catch (RemoteException re) {
+							String msg = re.getMessage() != null ? re.getMessage() : "Erro remoto";
+							if (msg.contains("Não é permitido votar em si mesmo")) {
+								System.err.println("Erro: tentativa de votar em si mesmo detectada. Operação cancelada.");
+							} else if (msg.contains("Eleitor já votou neste candidato")) {
+								System.err.println("Erro: você já tinha votado nesse candidato. Se deseja alterar, escolha outro candidato.");
+							} else {
+								System.err.println("Erro remoto: " + msg);
+							}
 						}
 
 					} else {
@@ -103,7 +148,7 @@ public class VotacaoCliente {
 
 		} catch (RemoteException e) {
 
-			System.err.println(e.getMessage());
+			System.err.println("Erro remoto: " + e.getMessage());
 
 		} catch (NotBoundException e) {
 
@@ -157,6 +202,16 @@ public class VotacaoCliente {
 
 		System.out.println("\n************************************");
 
+	}
+
+	private static String generateShortId() {
+		final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+		Random rnd = new SecureRandom();
+		StringBuilder sb = new StringBuilder(4);
+		for (int i = 0; i < 4; i++) {
+			sb.append(ALPHABET.charAt(rnd.nextInt(ALPHABET.length())));
+		}
+		return sb.toString();
 	}
 
 }

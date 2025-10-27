@@ -1,0 +1,7 @@
+{
+    "java.project.referencedLibraries": [
+        "lib/**/*.jar",
+        "c:\\Users\\Wilton\\Downloads\\mysqljdbcdriver\\mysql-connector-j-9.4.0.jar",
+        "c:\\Users\\Wilton\\Downloads\\mysqljdbcdriver\\protobuf-java-4.31.1.jar"
+    ]
+}
