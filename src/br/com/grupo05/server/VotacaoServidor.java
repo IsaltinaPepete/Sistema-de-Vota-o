@@ -18,8 +18,13 @@ public class VotacaoServidor {
 			DatabaseConnection.testConnection();
 			registry = LocateRegistry.createRegistry(8080);
 			votacao = new VotacaoServant();
-			registry.rebind("localhost/Votacao", votacao);
+			registry.rebind("Votacao", votacao);
+			
+			String hostAddress = java.net.InetAddress.getLocalHost().getHostAddress();
+			System.out.println("================================================");
 			System.out.println("Servidor de votação iniciado na porta 8080");
+			System.out.println("Aguardando conexões em: " + hostAddress + ":8080");
+			System.out.println("================================================");
 
 		} catch (Exception e) {
 			System.err.println("Erro no servidor: " + e.getMessage());

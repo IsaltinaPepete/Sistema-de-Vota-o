@@ -17,19 +17,32 @@ public class VotacaoCliente {
 
 	public static void main(String[] args) {
 
-		Scanner teclado;
 		Votacao votacao;
 		Eleitor eleitor;
 		Candidato candidato;
 		List<Candidato> candidatos;
 		String ipDaMaquina;
 		Registry registry;
+		String ipServidor;
+		Scanner teclado = null;
+
+		// Solicita IP do servidor via argumento de linha de comando
+		if (args.length > 0) {
+			ipServidor = args[0];
+		} else {
+			System.out.println("ERRO: É necessário fornecer o IP do servidor!");
+			System.out.println("Uso: java VotacaoCliente <IP_DO_SERVIDOR>");
+			System.out.println("Exemplo: java VotacaoCliente 192.168.1.100");
+			return;
+		}
+
+		System.out.println("Conectando ao servidor em: " + ipServidor + ":8080");
 
 		try {
 
-			registry = LocateRegistry.getRegistry(8080);
+			registry = LocateRegistry.getRegistry(ipServidor, 8080);
 
-			votacao = (Votacao) registry.lookup("localhost/Votacao");
+			votacao = (Votacao) registry.lookup("Votacao");
 
 			ipDaMaquina = InetAddress.getLocalHost().getHostAddress();
 			eleitor = new Eleitor(ipDaMaquina);
@@ -113,6 +126,11 @@ public class VotacaoCliente {
 
 			System.err.println("Error - Client: " + e.getMessage());
 
+		} finally {
+			
+			if (teclado != null) {
+				teclado.close();
+			}
 		}
 
 	}
